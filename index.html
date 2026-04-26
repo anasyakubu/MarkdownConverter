@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes"
+    />
+    <title>Markdown Forge | Paste or Upload to Markdown</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: linear-gradient(145deg, #f6f9fc 0%, #eef2f5 100%);
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Helvetica,
+          sans-serif;
+        padding: 2rem 1.5rem;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1300px;
+        margin: 0 auto;
+      }
+
+      .hero {
+        text-align: center;
+        margin-bottom: 2.5rem;
+      }
+
+      .hero h1 {
+        font-size: 2.4rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #1e2a3e, #0f2b3d);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        letter-spacing: -0.01em;
+      }
+
+      .hero p {
+        color: #3a546d;
+        margin-top: 0.5rem;
+        font-weight: 450;
+      }
+
+      .badge {
+        display: inline-block;
+        background: #d9e6f2;
+        padding: 0.2rem 0.8rem;
+        border-radius: 40px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #1a4c6e;
+        margin-bottom: 1rem;
+      }
+
+      .workstation {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.8rem;
+      }
+
+      .input-panel {
+        flex: 1.2;
+        min-width: 280px;
+        background: white;
+        border-radius: 2rem;
+        box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+        padding: 1.5rem;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        transition: all 0.2s;
+      }
+
+      .output-panel {
+        flex: 1.4;
+        min-width: 340px;
+        background: white;
+        border-radius: 2rem;
+        box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+        padding: 1.5rem;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .section-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+        color: #1f3b4c;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-left: 4px solid #2c7da0;
+        padding-left: 12px;
+      }
+
+      .upload-zone {
+        background: #f9fefd;
+        border: 1.5px dashed #bdd3e6;
+        border-radius: 1.2rem;
+        padding: 1.2rem;
+        text-align: center;
+        margin-bottom: 1.5rem;
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+
+      .upload-zone:hover {
+        border-color: #2c7da0;
+        background: #f2fafd;
+      }
+
+      .file-input-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #eef3f8;
+        padding: 0.5rem 1.2rem;
+        border-radius: 60px;
+        font-weight: 500;
+        color: #1e5a7a;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .file-input-label:hover {
+        background: #e0ebf2;
+      }
+
+      input[type="file"] {
+        display: none;
+      }
+
+      .or-divider {
+        margin: 12px 0;
+        font-size: 0.8rem;
+        color: #6c8eaa;
+      }
+
+      textarea {
+        width: 100%;
+        border-radius: 1.2rem;
+        border: 1px solid #cfdfea;
+        padding: 1rem;
+        font-family: "SF Mono", "Fira Code", monospace;
+        font-size: 0.85rem;
+        background: #fefefe;
+        resize: vertical;
+        transition: 0.2s;
+      }
+
+      textarea:focus {
+        outline: none;
+        border-color: #2c7da0;
+        box-shadow: 0 0 0 3px rgba(44, 125, 160, 0.2);
+      }
+
+      .mode-selector {
+        margin: 1.2rem 0 0.5rem;
+      }
+
+      .mode-label {
+        font-weight: 500;
+        font-size: 0.85rem;
+        margin-bottom: 8px;
+        color: #1f4e6e;
+      }
+
+      select,
+      .lang-input {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border-radius: 1rem;
+        border: 1px solid #caddea;
+        background: white;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .lang-input {
+        margin-top: 8px;
+        cursor: text;
+        font-family: monospace;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin: 1rem 0 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        border: none;
+        padding: 0.7rem 1.2rem;
+        border-radius: 2rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        background: #f0f4f9;
+        color: #1b4c6e;
+        font-size: 0.85rem;
+      }
+
+      .btn-primary {
+        background: #1a5d7a;
+        color: white;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+
+      .btn-primary:hover {
+        background: #0f465e;
+        transform: scale(0.97);
+      }
+
+      .btn-secondary {
+        background: #e2eaf0;
+      }
+
+      .btn-secondary:hover {
+        background: #d0dee7;
+      }
+
+      .preview-area {
+        background: #1e2b32;
+        border-radius: 1.2rem;
+        padding: 1rem;
+        margin: 1rem 0 1rem;
+        flex: 1;
+        min-height: 320px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .preview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        color: #d4e9f2;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+
+      .markdown-preview {
+        background: #0f191f;
+        border-radius: 1rem;
+        padding: 1rem;
+        overflow-y: auto;
+        font-family: "SF Mono", "Menlo", monospace;
+        font-size: 0.8rem;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: #e0f2fe;
+        flex: 1;
+      }
+
+      .download-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+
+      .filename-input {
+        flex: 2;
+        padding: 0.6rem 1rem;
+        border-radius: 2rem;
+        border: 1px solid #c0d4e2;
+        background: white;
+        font-family: monospace;
+      }
+
+      .toast-msg {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1e2a36;
+        color: white;
+        padding: 8px 18px;
+        border-radius: 100px;
+        font-size: 0.8rem;
+        opacity: 0;
+        transition: 0.2s;
+        pointer-events: none;
+        z-index: 999;
+        backdrop-filter: blur(8px);
+      }
+
+      .sample-link {
+        font-size: 0.7rem;
+        text-align: right;
+        margin-top: 8px;
+      }
+      .sample-link span {
+        color: #2c7da0;
+        cursor: pointer;
+        text-decoration: underline;
+        margin-left: 8px;
+      }
+      @media (max-width: 760px) {
+        body {
+          padding: 1rem;
+        }
+        .hero h1 {
+          font-size: 1.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="hero">
+        <div class="badge">MARKDOWN CONVERTER</div>
+        <h1>Paste or Upload → Markdown File</h1>
+        <p>
+          Convert plain text, CSV tables, JSON, or code files (HTML, CSS, JS,
+          TS, PHP, Python, Java, and more) into a clean Markdown document.
+          Download instantly.
+        </p>
+      </div>
+
+      <div class="workstation">
+        <!-- LEFT: INPUT ZONE -->
+        <div class="input-panel">
+          <div class="section-title">1. Source content</div>
+          <div class="upload-zone" id="dropZone">
+            <label class="file-input-label">
+              Choose file
+              <input
+                type="file"
+                id="fileUpload"
+                accept=".txt,.md,.csv,.json,.log,.html,.htm,.css,.js,.ts,.php,.py,.java,.cpp,.c,.rb,.go,.rs,.sh,.xml,.sql,.yaml,.yml,.toml"
+              />
+            </label>
+            <div class="or-divider">or drag & drop file here</div>
+            <div style="font-size: 0.7rem; color: #6f8faa">
+              Supported: .txt, .md, .csv, .json, .html, .css, .js, .ts, .php,
+              .py, .java, .cpp, .c, .rb, .go, .rs, .sh, .xml, .sql and more
+            </div>
+          </div>
+
+          <textarea
+            id="sourceTextarea"
+            rows="7"
+            placeholder="Paste any text here...
+
+Examples:
+- Plain text becomes raw markdown
+- CSV (comma separated) -> markdown table
+- JSON object -> formatted JSON code block
+- HTML/CSS/JS/PHP/etc -> code block with syntax hint"
+          ></textarea>
+
+          <div class="mode-selector">
+            <div class="mode-label">Conversion mode</div>
+            <select id="conversionMode">
+              <option value="raw">Raw / Plain text (as is)</option>
+              <option value="csvTable">CSV -> Markdown Table</option>
+              <option value="jsonCode">JSON -> Code block (json)</option>
+              <option value="codeBlock">
+                Code Block (auto-detect or custom language)
+              </option>
+            </select>
+            <div style="margin-top: 10px">
+              <input
+                type="text"
+                id="codeLanguage"
+                class="lang-input"
+                placeholder="Language for code block (e.g., html, css, javascript, typescript, php, python, java)"
+                value="txt"
+              />
+              <div style="font-size: 0.7rem; margin-top: 4px; color: #54809b">
+                Used only in 'Code Block' mode. Auto-filled on upload.
+              </div>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button class="btn btn-primary" id="generateBtn">
+              Generate Markdown
+            </button>
+            <button class="btn btn-secondary" id="clearBtn">Clear all</button>
+          </div>
+
+          <div class="sample-link">
+            Try samples:
+            <span id="sampleCSV">sample CSV (sales)</span> ·
+            <span id="sampleJSON">sample JSON (config)</span> ·
+            <span id="sampleHTML">sample HTML</span>
+          </div>
+        </div>
+
+        <!-- RIGHT: OUTPUT + DOWNLOAD -->
+        <div class="output-panel">
+          <div class="section-title">2. Generated Markdown (preview)</div>
+          <div class="preview-area">
+            <div class="preview-header">
+              <span>.md content</span>
+              <span style="font-size: 0.7rem">ready to export</span>
+            </div>
+            <div class="markdown-preview" id="markdownPreview">
+              # Your markdown will appear here Click "Generate Markdown" or
+              upload a file.
+            </div>
+          </div>
+
+          <div class="download-row">
+            <input
+              type="text"
+              id="filenameInput"
+              class="filename-input"
+              value="document.md"
+              placeholder="filename.md"
+            />
+            <button class="btn btn-primary" id="downloadBtn">
+              Download .md File
+            </button>
+            <button class="btn btn-secondary" id="copyBtn">Copy</button>
+          </div>
+          <div style="font-size: 0.7rem; margin-top: 10px; color: #54809b">
+            * CSV conversion uses first row as header; JSON pretty-printed in
+            code block; Code block mode wraps content in ```language.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="toastMsg" class="toast-msg">Ready</div>
+
+    <script>
+      (function () {
+        // DOM elements
+        const fileInput = document.getElementById("fileUpload");
+        const textarea = document.getElementById("sourceTextarea");
+        const conversionMode = document.getElementById("conversionMode");
+        const codeLanguageInput = document.getElementById("codeLanguage");
+        const generateBtn = document.getElementById("generateBtn");
+        const clearBtn = document.getElementById("clearBtn");
+        const markdownPreview = document.getElementById("markdownPreview");
+        const downloadBtn = document.getElementById("downloadBtn");
+        const copyBtn = document.getElementById("copyBtn");
+        const filenameInput = document.getElementById("filenameInput");
+        const dropZone = document.getElementById("dropZone");
+        const toastMsg = document.getElementById("toastMsg");
+
+        let currentMarkdownContent = "";
+
+        function showToast(message, duration = 2000) {
+          toastMsg.textContent = message;
+          toastMsg.style.opacity = "1";
+          setTimeout(() => {
+            toastMsg.style.opacity = "0";
+          }, duration);
+        }
+
+        // ----- CSV PARSER (handles quotes, escaped quotes) -----
+        function parseCSV(csvString) {
+          const rows = [];
+          let currentRow = [];
+          let currentCell = "";
+          let insideQuotes = false;
+          let i = 0;
+          const n = csvString.length;
+
+          while (i < n) {
+            const ch = csvString[i];
+            if (insideQuotes) {
+              if (ch === '"') {
+                if (i + 1 < n && csvString[i + 1] === '"') {
+                  currentCell += '"';
+                  i++;
+                } else {
+                  insideQuotes = false;
+                }
+              } else {
+                currentCell += ch;
+              }
+            } else {
+              if (ch === "\n") {
+                currentRow.push(currentCell.trim());
+                rows.push(currentRow);
+                currentRow = [];
+                currentCell = "";
+              } else if (ch === ",") {
+                currentRow.push(currentCell.trim());
+                currentCell = "";
+              } else if (ch === '"') {
+                insideQuotes = true;
+              } else {
+                currentCell += ch;
+              }
+            }
+            i++;
+          }
+          if (currentCell !== "" || currentRow.length > 0) {
+            currentRow.push(currentCell.trim());
+          }
+          if (
+            currentRow.length > 0 ||
+            (rows.length === 0 &&
+              currentRow.length === 1 &&
+              currentRow[0] === "")
+          ) {
+            if (
+              !(
+                currentRow.length === 1 &&
+                currentRow[0] === "" &&
+                rows.length === 0
+              )
+            ) {
+              rows.push(currentRow);
+            }
+          }
+          while (
+            rows.length &&
+            rows[rows.length - 1].length === 1 &&
+            rows[rows.length - 1][0] === ""
+          )
+            rows.pop();
+          if (rows.length === 0) throw new Error("CSV appears empty");
+          return rows;
+        }
+
+        function csvToMarkdownTable(csvText) {
+          try {
+            let rows = parseCSV(csvText);
+            if (!rows.length) throw new Error("No data rows");
+            const maxCols = Math.max(...rows.map((r) => r.length));
+            const normalizedRows = rows.map((row) => {
+              while (row.length < maxCols) row.push("");
+              return row;
+            });
+            const headers = normalizedRows[0];
+            const alignment = headers.map(() => "---");
+            const headerRow = "| " + headers.join(" | ") + " |";
+            const alignRow = "| " + alignment.join(" | ") + " |";
+            const dataRows = normalizedRows.slice(1).map((row) => {
+              return (
+                "| " +
+                row.map((cell) => cell.replace(/\|/g, "\\|")).join(" | ") +
+                " |"
+              );
+            });
+            return [headerRow, alignRow, ...dataRows].join("\n");
+          } catch (err) {
+            throw new Error(`CSV parsing failed: ${err.message}`);
+          }
+        }
+
+        function jsonToMarkdownBlock(jsonString) {
+          try {
+            const parsed = JSON.parse(jsonString);
+            const pretty = JSON.stringify(parsed, null, 2);
+            return "```json\n" + pretty + "\n```";
+          } catch (err) {
+            throw new Error(`Invalid JSON: ${err.message}`);
+          }
+        }
+
+        // Map file extensions to code block language identifiers (common aliases)
+        function getLanguageFromExtension(ext) {
+          const map = {
+            html: "html",
+            htm: "html",
+            css: "css",
+            js: "javascript",
+            mjs: "javascript",
+            ts: "typescript",
+            php: "php",
+            py: "python",
+            java: "java",
+            cpp: "cpp",
+            c: "c",
+            rb: "ruby",
+            go: "go",
+            rs: "rust",
+            sh: "bash",
+            bash: "bash",
+            xml: "xml",
+            sql: "sql",
+            yaml: "yaml",
+            yml: "yaml",
+            toml: "toml",
+            json: "json",
+            md: "markdown",
+            txt: "text",
+          };
+          return map[ext] || "txt";
+        }
+
+        // Convert any text to markdown code block with given language
+        function textToCodeBlock(sourceText, language) {
+          const lang = language && language.trim() ? language.trim() : "txt";
+          return "```" + lang + "\n" + sourceText + "\n```";
+        }
+
+        // Core generation
+        function generateMarkdownFromSource(sourceText, mode, codeLang) {
+          if (!sourceText || sourceText.trim() === "") {
+            return "# Empty content\n\nNo text provided. Paste or upload a file to generate markdown.";
+          }
+
+          if (mode === "csvTable") {
+            try {
+              const tableMarkdown = csvToMarkdownTable(sourceText);
+              return "# CSV to Markdown Table\n\n" + tableMarkdown;
+            } catch (err) {
+              return `# CSV Conversion Error\n\n**Error:** ${err.message}\n\n> Raw fallback content:\n\n\`\`\`\n${sourceText.substring(0, 1000)}\n\`\`\``;
+            }
+          } else if (mode === "jsonCode") {
+            try {
+              const jsonBlock = jsonToMarkdownBlock(sourceText);
+              return "# JSON Document\n\n" + jsonBlock;
+            } catch (err) {
+              return `# Invalid JSON\n\n**Error:** ${err.message}\n\nRaw input preview:\n\`\`\`\n${sourceText.substring(0, 800)}\n\`\`\``;
+            }
+          } else if (mode === "codeBlock") {
+            // use provided language (could be empty, then fallback to txt)
+            const finalLang =
+              codeLang && codeLang.trim() ? codeLang.trim() : "txt";
+            const codeBlock = textToCodeBlock(sourceText, finalLang);
+            return `# Code Export (${finalLang})\n\n${codeBlock}`;
+          } else {
+            // raw mode
+            return sourceText;
+          }
+        }
+
+        function escapeHtmlForPreview(str) {
+          return str.replace(/[&<>]/g, function (m) {
+            if (m === "&") return "&amp;";
+            if (m === "<") return "&lt;";
+            if (m === ">") return "&gt;";
+            return m;
+          });
+        }
+
+        function updateMarkdown() {
+          const source = textarea.value;
+          const mode = conversionMode.value;
+          let lang = codeLanguageInput.value;
+          // If mode is not codeBlock, ignore language but still pass for consistency
+          let result = generateMarkdownFromSource(
+            source,
+            mode,
+            mode === "codeBlock" ? lang : "",
+          );
+          currentMarkdownContent = result;
+          markdownPreview.innerHTML = escapeHtmlForPreview(result);
+          showToast("Markdown generated", 1200);
+        }
+
+        // Determine mode and language based on uploaded file extension
+        function handleFile(file) {
+          if (!file) return;
+          const fileName = file.name;
+          let extension = fileName.split(".").pop().toLowerCase();
+          // handle edge cases like .tar.gz? not needed. just basic.
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            const content = e.target.result;
+            textarea.value = content;
+
+            // decide conversion mode based on extension
+            const codeExtensions = [
+              "html",
+              "htm",
+              "css",
+              "js",
+              "ts",
+              "php",
+              "py",
+              "java",
+              "cpp",
+              "c",
+              "rb",
+              "go",
+              "rs",
+              "sh",
+              "xml",
+              "sql",
+              "yaml",
+              "yml",
+              "toml",
+              "txt",
+              "md",
+            ];
+            if (extension === "csv") {
+              conversionMode.value = "csvTable";
+              showToast(`"${fileName}" -> CSV table mode`, 1500);
+            } else if (extension === "json") {
+              conversionMode.value = "jsonCode";
+              showToast(`"${fileName}" -> JSON code block mode`, 1500);
+            } else if (codeExtensions.includes(extension)) {
+              conversionMode.value = "codeBlock";
+              const detectedLang = getLanguageFromExtension(extension);
+              codeLanguageInput.value = detectedLang;
+              showToast(
+                `"${fileName}" -> Code block mode (${detectedLang})`,
+                1500,
+              );
+            } else {
+              // fallback raw mode
+              conversionMode.value = "raw";
+              showToast(`"${fileName}" loaded (plain text mode)`, 1500);
+            }
+            // auto generate preview after upload
+            updateMarkdown();
+          };
+          reader.onerror = () => {
+            showToast("Error reading file", 1500);
+          };
+          reader.readAsText(file, "UTF-8");
+        }
+
+        // Event listeners
+        fileInput.addEventListener("change", (e) => {
+          if (e.target.files && e.target.files[0]) {
+            handleFile(e.target.files[0]);
+          }
+        });
+
+        // Drag & drop
+        dropZone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          dropZone.style.backgroundColor = "#e4f2f9";
+          dropZone.style.borderColor = "#1f7ea3";
+        });
+        dropZone.addEventListener("dragleave", () => {
+          dropZone.style.backgroundColor = "";
+          dropZone.style.borderColor = "#bdd3e6";
+        });
+        dropZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dropZone.style.backgroundColor = "";
+          dropZone.style.borderColor = "#bdd3e6";
+          const dt = e.dataTransfer;
+          if (dt.files && dt.files.length > 0) {
+            handleFile(dt.files[0]);
+          } else {
+            showToast("Drop a valid text file", 1000);
+          }
+        });
+
+        generateBtn.addEventListener("click", () => {
+          updateMarkdown();
+        });
+
+        clearBtn.addEventListener("click", () => {
+          textarea.value = "";
+          conversionMode.value = "raw";
+          codeLanguageInput.value = "txt";
+          currentMarkdownContent =
+            "# Ready\n\nPaste or upload something to generate markdown.";
+          markdownPreview.innerHTML = escapeHtmlForPreview(
+            currentMarkdownContent,
+          );
+          filenameInput.value = "document.md";
+          showToast("Cleared", 1000);
+        });
+
+        downloadBtn.addEventListener("click", () => {
+          if (!currentMarkdownContent || currentMarkdownContent.trim() === "") {
+            updateMarkdown();
+          }
+          let finalContent = currentMarkdownContent;
+          if (!finalContent || finalContent === "") {
+            finalContent = "# Empty document\n\nNo content generated yet.";
+          }
+          let fileName = filenameInput.value.trim();
+          if (!fileName) fileName = "output.md";
+          if (!fileName.endsWith(".md")) fileName += ".md";
+
+          const blob = new Blob([finalContent], {
+            type: "text/markdown;charset=utf-8",
+          });
+          const link = document.createElement("a");
+          const url = URL.createObjectURL(blob);
+          link.href = url;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showToast(`Downloaded as ${fileName}`, 1800);
+        });
+
+        copyBtn.addEventListener("click", async () => {
+          let content = currentMarkdownContent;
+          if (!content || content.trim() === "") {
+            updateMarkdown();
+            content = currentMarkdownContent;
+          }
+          try {
+            await navigator.clipboard.writeText(content);
+            showToast("Markdown copied to clipboard", 1500);
+          } catch (err) {
+            showToast("Could not copy", 1000);
+          }
+        });
+
+        // Samples without emojis
+        document.getElementById("sampleCSV").addEventListener("click", () => {
+          const sampleCsv = `Name,Department,Score,Status
+Alice,Engineering,94,Active
+Bob,Marketing,87,Active
+Carol,Data Science,99,Active
+David,Product,76,Pending`;
+          textarea.value = sampleCsv;
+          conversionMode.value = "csvTable";
+          updateMarkdown();
+          showToast("CSV sample loaded -> markdown table", 1800);
+        });
+
+        document.getElementById("sampleJSON").addEventListener("click", () => {
+          const sampleJson = {
+            app: "Markdown Forge",
+            version: "2.1",
+            features: [
+              "csv-to-table",
+              "json-codeblock",
+              "code-block-any-language",
+              "drag-and-drop",
+            ],
+            author: "dev",
+          };
+          textarea.value = JSON.stringify(sampleJson, null, 2);
+          conversionMode.value = "jsonCode";
+          updateMarkdown();
+          showToast("JSON sample loaded -> markdown code block", 1800);
+        });
+
+        document.getElementById("sampleHTML").addEventListener("click", () => {
+          const sampleHtml = `<!DOCTYPE html>
+<html>
+<head>
+  <title>Sample Page</title>
+  <style>
+    body { font-family: sans-serif; }
+  </style>
+</head>
+<body>
+  <h1>Hello World</h1>
+  <p>This is a demo HTML snippet.</p>
+</body>
+</html>`;
+          textarea.value = sampleHtml;
+          conversionMode.value = "codeBlock";
+          codeLanguageInput.value = "html";
+          updateMarkdown();
+          showToast("HTML sample loaded -> code block (html)", 1800);
+        });
+
+        // Ctrl+Enter generate
+        textarea.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+            e.preventDefault();
+            updateMarkdown();
+            showToast("Generated (Ctrl+Enter)", 1000);
+          }
+        });
+
+        // When conversion mode changes to/from codeBlock, do not auto-update but keep language as is
+        // Also if user selects codeBlock manually, they can set language via input.
+
+        // initial demo text (no emojis)
+        textarea.value =
+          "# Welcome to Markdown Converter\n\nPaste CSV, JSON, HTML, CSS, JS, TS, PHP or any code above.\n\n- **CSV mode** -> turns into a table\n- **JSON mode** -> formatted code block\n- **Code Block mode** -> wraps content in ```language\n- **Raw mode** -> preserves your formatting\n\nUpload a .html, .css, .js, .ts, .php, .py, .java and more to auto-switch mode!";
+        updateMarkdown();
+      })();
+    </script>
+  </body>
+</html>
